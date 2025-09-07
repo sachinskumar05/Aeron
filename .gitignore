@@ -1,0 +1,4 @@
+# Maven build directory
+target/
+logs/aeron-fix-messaging.log
+.vscode/settings.json

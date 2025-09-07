@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<sbe:messageSchema xmlns:sbe="http://fixprotocol.io/2016/sbe"
+                   package="com.example.fix.sbe"
+                   id="1"
+                   version="1"
+                   semanticVersion="1.0"
+                   description="FIX Protocol Messages for Aeron Transport"
+                   byteOrder="littleEndian">
+
+    <types>
+        <composite name="messageHeader" description="Message identifiers and length of message root">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="templateId" primitiveType="uint16"/>
+            <type name="schemaId" primitiveType="uint16"/>
+            <type name="version" primitiveType="uint16"/>
+        </composite>
+
+        <composite name="groupSizeEncoding" description="Repeating group dimensions">
+            <type name="blockLength" primitiveType="uint16"/>
+            <type name="numInGroup" primitiveType="uint16"/>
+        </composite>
+
+        <composite name="varStringEncoding" description="Variable length UTF-8 String">
+            <type name="length" primitiveType="uint32" maxValue="1073741824"/>
+            <type name="varData" primitiveType="uint8" length="0" characterEncoding="UTF-8"/>
+        </composite>
+
+        <enum name="SideEnum" encodingType="char" description="Side of the order">
+            <validValue name="BUY">1</validValue>
+            <validValue name="SELL">2</validValue>
+        </enum>
+
+        <enum name="OrdTypeEnum" encodingType="char" description="Order type">
+            <validValue name="MARKET">1</validValue>
+            <validValue name="LIMIT">2</validValue>
+            <validValue name="STOP">3</validValue>
+            <validValue name="STOP_LIMIT">4</validValue>
+        </enum>
+
+        <enum name="TimeInForceEnum" encodingType="char" description="Time in force">
+            <validValue name="DAY">0</validValue>
+            <validValue name="GTC">1</validValue>
+            <validValue name="IOC">3</validValue>
+            <validValue name="FOK">4</validValue>
+        </enum>
+
+        <enum name="ExecTypeEnum" encodingType="char" description="Execution type">
+            <validValue name="NEW">0</validValue>
+            <validValue name="PARTIAL_FILL">1</validValue>
+            <validValue name="FILL">2</validValue>
+            <validValue name="CANCELED">4</validValue>
+            <validValue name="REJECTED">8</validValue>
+        </enum>
+
+        <enum name="OrdStatusEnum" encodingType="char" description="Order status">
+            <validValue name="NEW">0</validValue>
+            <validValue name="PARTIALLY_FILLED">1</validValue>
+            <validValue name="FILLED">2</validValue>
+            <validValue name="CANCELED">4</validValue>
+            <validValue name="REJECTED">8</validValue>
+        </enum>
+
+        <type name="Price" primitiveType="int64" description="Price with 4 decimal places (multiply by 10000)"/>
+        <type name="Qty" primitiveType="uint64" description="Quantity"/>
+        <type name="UTCTimestamp" primitiveType="uint64" description="UTC timestamp in nanoseconds"/>
+    </types>
+
+    <sbe:message name="NewOrderSingle" id="1" description="New Order Single (MsgType=D)">
+        <field name="clOrdID" id="1" type="varStringEncoding" description="Client Order ID"/>
+        <field name="symbol" id="2" type="varStringEncoding" description="Instrument symbol"/>
+        <field name="side" id="3" type="SideEnum" description="Side of the order"/>
+        <field name="orderQty" id="4" type="Qty" description="Order quantity"/>
+        <field name="price" id="5" type="Price" description="Order price"/>
+        <field name="ordType" id="6" type="OrdTypeEnum" description="Order type"/>
+        <field name="timeInForce" id="7" type="TimeInForceEnum" description="Time in force"/>
+        <field name="transactTime" id="8" type="UTCTimestamp" description="Transaction time"/>
+    </sbe:message>
+
+    <sbe:message name="ExecutionReport" id="2" description="Execution Report (MsgType=8)">
+        <field name="orderID" id="1" type="varStringEncoding" description="Order ID"/>
+        <field name="clOrdID" id="2" type="varStringEncoding" description="Client Order ID"/>
+        <field name="execID" id="3" type="varStringEncoding" description="Execution ID"/>
+        <field name="execType" id="4" type="ExecTypeEnum" description="Execution type"/>
+        <field name="ordStatus" id="5" type="OrdStatusEnum" description="Order status"/>
+        <field name="symbol" id="6" type="varStringEncoding" description="Instrument symbol"/>
+        <field name="side" id="7" type="SideEnum" description="Side of the order"/>
+        <field name="orderQty" id="8" type="Qty" description="Order quantity"/>
+        <field name="price" id="9" type="Price" description="Order price"/>
+        <field name="lastQty" id="10" type="Qty" description="Last executed quantity"/>
+        <field name="lastPx" id="11" type="Price" description="Last executed price"/>
+        <field name="transactTime" id="12" type="UTCTimestamp" description="Transaction time"/>
+    </sbe:message>
+
+</sbe:messageSchema>
